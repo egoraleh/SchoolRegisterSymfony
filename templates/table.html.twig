@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Журнал оценок</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f7f7f7;
+            margin: 20px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .new-student {
+            background: #4CAF50;
+            color: #e0f7fa;
+            font-weight: bold;
+            text-decoration: none;
+            padding: 10px;
+            border-radius: 10px;
+            transition: background-color 0.2s;
+        }
+        .new-student:hover {
+            background: #45a049;
+        }
+        .btn-wrapper {
+            text-align: center;
+            margin: 20px 0;
+        }
+        table {
+            width: 90%;
+            margin: 0 auto;
+            border-collapse: collapse;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        thead th {
+            background: #4CAF50;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-size: 16px;
+        }
+        tbody td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            vertical-align: middle;
+        }
+        tbody tr:nth-child(even) {
+            background: #f2f2f2;
+        }
+        tbody tr:hover {
+            background: #e0f7fa;
+        }
+        .marks {
+            display: flex;
+            gap: 10px;
+            height: 100%;
+            overflow-x: auto;
+            white-space: nowrap;
+            max-width: 500px;
+            padding-bottom: 5px;
+        }
+        .marks::-webkit-scrollbar {
+            height: 8px;
+        }
+        .marks::-webkit-scrollbar-thumb {
+            background: #bbb;
+            border-radius: 4px;
+        }
+        .marks::-webkit-scrollbar-thumb:hover {
+            background: #999;
+        }
+        .mark {
+            padding: 12px 12px;
+            border: none;
+            border-radius: 10px;
+            color: #ffffff;
+            font-weight: bold;
+            text-align: center;
+            min-width: 28px;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+        .mark:hover {
+            transform: scale(1.1);
+            opacity: 0.8;
+        }
+        .very-bad {
+            background: #8B0000;
+        }
+        .bad {
+            background: #FF4500;
+        }
+        .norm {
+            background: #FFA500;
+        }
+        .good {
+            background: #ADFF2F;
+        }
+        .very-good {
+            background: #32CD32;
+        }
+        .fio,
+        .number {
+            font-weight: bold;
+            font-size: large;
+        }
+        form.mark-form {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+        form.mark-form input {
+            width: 80px;
+            height: 100%;
+            padding: 5px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        form.mark-form input:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 5px rgba(76,175,80,0.5);
+        }
+        form.mark-form button {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 5px;
+            height: 100%;
+            background: #4CAF50;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        form.mark-form button:hover {
+            background: #45a049;
+        }
+    </style>
+</head>
+
+<body>
+<h1 class="header">Журнал оценок учащихся</h1>
+<div class="btn-wrapper">
+    <a href="{{ path('student') }}" class="new-student">Создать нового ученика</a>
+</div>
+<table>
+    <thead>
+    <tr>
+        <th>№</th>
+        <th>ФИО</th>
+        <th>Оценки</th>
+        <th>Действия</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for student in students %}
+    <tr>
+        <td class="number">{{ student.id }}</td>
+        <td class="fio">{{ student.surname }} {{ student.name }} {{ student.patronymic }}</td>
+        <td class="marks">
+            {% if student.marks is not empty %}
+                {% for mark in student.marks %}
+                    <div class="mark {% if mark.value == 5 %}very-good{% elseif mark.value == 4 %}good
+                               {% elseif mark.value == 3 %}norm{% elseif mark.value == 2 %}bad
+                                {% else %}very-bad{% endif %}"
+                         data-id="{{ mark.id }}">{{ mark.value }}</div>
+                {% endfor %}
+            {% else %}
+                <p>Оценок пока что нет</p>
+            {% endif %}
+        </td>
+        <td>
+            <form method="POST" action="{{ path('edit', {id: student.id}) }}" class="mark-form">
+                <input class="markInput" type="text" name="mark" required>
+                <button type="submit">Оценить</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<script>
+    const marks = document.querySelectorAll('.mark');
+    const markInputs = document.querySelectorAll('.markInput');
+
+    markInputs.forEach((input) => input.addEventListener('input', () => {
+        let value = input.value;
+
+        value = value.replace(/[^0-9]/g, '');
+
+        if (value !== '') {
+            let num = parseInt(value, 10);
+
+            if (num < 1) num = 1;
+            if (num > 5) num = 5;
+
+            value = num;
+        }
+
+        input.value = value;
+    }));
+
+    marks.forEach((m) => m.addEventListener('click', () => {
+        const markId = m.dataset.id;
+
+        if (confirm("Удалить эту оценку?")) {
+            fetch(`/mark/delete/${markId}`, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Content-Type': 'application/json'
+                }
+            }).then(() => {
+                window.location.reload();
+            }).catch(() => {
+                alert('Не удалось удалить оценку!');
+            });
+        }
+    }));
+</script>
+</body>

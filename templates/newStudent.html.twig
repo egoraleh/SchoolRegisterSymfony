@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Добавить ученика</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f7f7f7;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        h1 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        form {
+            background: #fff;
+            padding: 30px 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 300px;
+        }
+        input[type="text"] {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+            transition: border 0.2s;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 5px rgba(76,175,80,0.5);
+        }
+        .btn-group {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        button, .cancel-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background 0.3s;
+            text-align: center;
+            text-decoration: none;
+        }
+        button {
+            background: #4CAF50;
+            color: #fff;
+        }
+        button:hover:not(:disabled) {
+            background: #45a049;
+        }
+        button:disabled {
+            background: #9e9e9e;
+            cursor: not-allowed;
+        }
+        .cancel-btn {
+            background: #ff0000;
+            color: #fff;
+        }
+        .cancel-btn:hover {
+            background: #8B0000;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Добавить ученика</h1>
+    <form action="{{ path('new_student') }}" method="POST">
+        <input id="surname" type="text" name="surname" placeholder="Фамилия" required>
+        <input id="name" type="text" name="name" placeholder="Имя" required>
+        <input id="patronymic" type="text" name="patronymic" placeholder="Отчество">
+        <div class="btn-group">
+            <button id="button" type="submit">Создать</button>
+            <a href="{{ path('table') }}" class="cancel-btn">Отмена</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    const button = document.getElementById('button');
+    const nameInput = document.getElementById('name');
+    const surnameInput = document.getElementById('surname');
+    const patronymicInput = document.getElementById('patronymic');
+
+    button.disabled = true;
+
+    const validateForm = () => {
+        const nameValid = nameInput.value.length > 0 && nameInput.value.length <= 100;
+        const surnameValid = surnameInput.value.length > 0 && surnameInput.value.length <= 100;
+        const patronymicValid = patronymicInput.value.length <= 100;
+
+        button.disabled = !(nameValid && surnameValid && patronymicValid);
+    };
+
+    nameInput.addEventListener('input', validateForm);
+    surnameInput.addEventListener('input', validateForm);
+    patronymicInput.addEventListener('input', validateForm);
+</script>
+</body>
+</html>
